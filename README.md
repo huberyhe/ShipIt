@@ -42,7 +42,13 @@
 
 启动默认打开本机项目选择页。首次成功打开项目前，点击右上角服务器名称可切换工作服务器。需要同时使用另一台时，再次启动 ShipIt 打开新的桌面选择工作服务器；同一台远程服务器可由多个桌面各自独立连接（各自窗口与托盘），选择「本机」时合并到已有的本机桌面。
 
-独立 Linux Server 使用 shipit-server amd64 deb，内置 Node 运行时、远程 API（鉴权 / SSE）与生产依赖，与 Electron 桌面包不同；**不提供浏览器页面**，客户端为桌面版远程模式或 CLI/MCP。独立服务安装包以 Release 实际发布的资产为准。开发与安装说明见源码仓库 docs/LINUX-SERVER.md，不能将桌面安装包当作无头服务包。
+独立 Linux Server 使用 shipit-server amd64 deb，内置 Node 运行时、远程 API（鉴权 / SSE）与生产依赖，与 Electron 桌面包不同；**不提供浏览器页面**，客户端为桌面版远程模式或 CLI/MCP。独立服务安装包以 Release 实际发布的资产为准。安装与运维步骤见 [Linux Server 使用说明](docs/LINUX-SERVER.md)，不能将桌面安装包当作无头服务包。
+
+## 使用文档
+
+- [桌面连接与故障恢复](docs/DESKTOP-REMOTE.md)
+- [Linux Server 安装与升级](docs/LINUX-SERVER.md)
+- [CLI 与 MCP 使用说明](docs/CLI-README.md)
 
 ## 使用说明
 

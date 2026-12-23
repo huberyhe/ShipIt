@@ -7,7 +7,7 @@ ShipIt 保留 Electron 宿主模式，并提供独立服务供桌面远程客户
 Linux Server 使用独立的 shipit-server deb，与 Electron 桌面安装包分开。包内置 Node 运行时、生产依赖及远程 API，目标机不需要安装 Node/npm；系统依赖由 apt 处理。首版 amd64，包在当前 Linux x64 构建。
 
 ~~~sh
-sudo apt install ./shipit-server-v1.4.0-build*-x64.deb
+sudo apt install ./shipit-server-v1.4.1-build*-x64.deb
 shipit-server help
 # /srv/projects须事先存在且当前用户可读；替换为实际项目目录
 # init 会一并：自签证书（SAN 含本机局域网 IPv4）+ 统一 HTTPS 入口（默认 4517）+ 自动生成访问密钥并加密保存
@@ -143,7 +143,7 @@ shipit-server export-connection
 
 桌面预览后提交源路径、确认文件集合及目标签名，服务端重算；目标或集合改变会拒绝。接纳立即返回deploymentId，同一会话/Tab/requestId重复提交返回同一任务；查询和取消检查服务器会话归属，clientId不是凭据。
 
-SSE发送进度与终态，重连补本Tab快照；刷新不重发部署。提交响应丢失时先刷新查询已接纳任务，不直接重新上传。会话过期需重登；服务重启清空内存队列/部署记录，已完成历史保留，未知结果需核实目标。实例最多保留500条远程接纳记录（排队、执行中与终态合计），达到上限拒绝新任务（`QUEUE_FULL`，HTTP 503，不静默淘汰旧记录）；终态记录保留10分钟后回收，此后同一会话/请求键的重放被明确拒绝（`REQUEST_EXPIRED`，HTTP 410），不会再次执行；若接纳记录已被回收但统一队列仍保留相同幂等键任务（`accepted: existing`），同样返回 `REQUEST_EXPIRED`（HTTP 410），不会新建永远停在 queued 的记录。过期墓碑上限 2000 条（FIFO 淘汰；已知风险：极早的 requestId 在队列幂等项（最多 50 条）也被淘汰后可能被视为新请求）。受控停服重启清理全部内存记录。
+事件流发送进度与终态，重连补本Tab快照；刷新不重发部署。提交响应丢失时先刷新查询已接纳任务，不直接重新上传。会话过期需重登；服务重启清空内存队列/部署记录，已完成历史保留，未知结果需核实目标。实例最多保留500条远程接纳记录（排队、执行中与终态合计），达到上限拒绝新任务（`QUEUE_FULL`，HTTP 503，不静默淘汰旧记录）；终态记录保留10分钟后回收，此后同一会话/请求键的重放被明确拒绝（`REQUEST_EXPIRED`，HTTP 410），不会再次执行；若接纳记录已被回收但统一队列仍保留相同幂等键任务（`accepted: existing`），同样返回 `REQUEST_EXPIRED`（HTTP 410），不会新建永远停在 queued 的记录。过期墓碑上限 2000 条（FIFO 淘汰；已知风险：极早的 requestId 在队列幂等项（最多 50 条）也被淘汰后可能被视为新请求）。受控停服重启清理全部内存记录。
 
 ## 运维和验证
 
@@ -193,4 +193,4 @@ init 保留已有配置与 token。目录优先级是 --data-dir、SHIPIT_HOME�
 
 如果 WSL 启用了 `wsl-capture-crash`，请在 Windows 原生终端运行 `npm run audit:ui` 和 `npm run audit:remote`。两套脚本都会在启动 Electron 前检查 WSL 崩溃捕获设置，避免 Linux Electron 的转储占满 Windows C 盘。
 
-Server 只提供远程 API/鉴权/SSE：deb 不携带页面，旧双端口配置仍支持 `remoteApi`。桌面加载本机界面，不通过浏览器访问该端点。
+Server 提供远程 API、会话鉴权和 HTTP 事件流。当前桌面通过 `POST /api/stream` 订阅 NDJSON 事件，旧版桌面仍可使用 `GET /events` 的 SSE。远程桌面在会话仍在线时会独立重连事件流，收到超过 NDJSON 帧上限的响应后，当前窗口改用 SSE 恢复订阅。deb 不携带页面，旧双端口配置仍支持 `remoteApi`。桌面加载本机界面，不通过浏览器访问该端点。
